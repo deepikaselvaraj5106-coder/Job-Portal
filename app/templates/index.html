@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Job Portal - Find Your Dream Job{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="container">
+        <h1>Find Your Dream Job</h1>
+        <p class="lead">Browse thousands of job opportunities from top companies</p>
+        {% if not current_user.is_authenticated %}
+            <div class="mt-4">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg me-2">
+                    <i class="bi bi-person-plus"></i> Get Started
+                </a>
+                <a href="{{ url_for('jobs.browse_jobs') }}" class="btn btn-outline-light btn-lg">
+                    <i class="bi bi-search"></i> Browse Jobs
+                </a>
+            </div>
+        {% else %}
+            <a href="{{ url_for('jobs.browse_jobs') }}" class="btn btn-light btn-lg">
+                <i class="bi bi-search"></i> Browse Jobs
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-search" style="font-size: 2.5rem; color: #667eea;"></i>
+                    <h5 class="card-title mt-3">Search Jobs</h5>
+                    <p class="card-text">Find jobs that match your skills and interests</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-file-earmark" style="font-size: 2.5rem; color: #667eea;"></i>
+                    <h5 class="card-title mt-3">Apply Online</h5>
+                    <p class="card-text">Submit your application directly to employers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-briefcase" style="font-size: 2.5rem; color: #667eea;"></i>
+                    <h5 class="card-title mt-3">Get Hired</h5>
+                    <p class="card-text">Connect with employers and start your career</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if current_user.is_authenticated %}
+    <div class="container py-5">
+        <h2 class="mb-4">Recent Job Postings</h2>
+        <div class="row">
+            {% for job in recent_jobs %}
+                <div class="col-md-6 lg-col-4 mb-4">
+                    <div class="card job-card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ job.title }}</h5>
+                            <p class="card-text text-muted">{{ job.company_name }}</p>
+                            <p class="card-text"><small>{{ job.location }}</small></p>
+                            <a href="{{ url_for('jobs.view_job', job_id=job.id) }}" class="btn btn-primary btn-sm">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

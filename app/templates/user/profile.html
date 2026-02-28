@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Job Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body p-4">
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">{{ user.full_name }}</h2>
+                            <p class="text-muted mb-2">
+                                <i class="bi bi-envelope"></i> {{ user.email }}
+                            </p>
+                            {% if user.phone %}
+                                <p class="text-muted mb-2">
+                                    <i class="bi bi-telephone"></i> {{ user.phone }}
+                                </p>
+                            {% endif %}
+                            {% if user.location %}
+                                <p class="text-muted">
+                                    <i class="bi bi-geo-alt"></i> {{ user.location }}
+                                </p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{{ url_for('user.edit_profile') }}" class="btn btn-primary">
+                                <i class="bi bi-pencil"></i> Edit Profile
+                            </a>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-4">
+                        <h5 class="mb-3">User Type</h5>
+                        <p>
+                            <span class="badge bg-info">{{ user.user_type|replace('_', ' ')|title }}</span>
+                        </p>
+                    </div>
+
+                    {% if user.bio %}
+                        <div class="mb-4">
+                            <h5 class="mb-2">About</h5>
+                            <p>{{ user.bio }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if user.user_type == 'employer' %}
+                        <hr>
+                        <h5 class="mb-3">Company Information</h5>
+                        
+                        {% if user.company_name %}
+                            <p>
+                                <strong>Company Name:</strong> {{ user.company_name }}
+                            </p>
+                        {% endif %}
+
+                        {% if user.company_website %}
+                            <p>
+                                <strong>Website:</strong>
+                                <a href="{{ user.company_website }}" target="_blank">
+                                    {{ user.company_website }}
+                                </a>
+                            </p>
+                        {% endif %}
+
+                        {% if user.company_description %}
+                            <p>
+                                <strong>Description:</strong><br>
+                                {{ user.company_description }}
+                            </p>
+                        {% endif %}
+                    {% endif %}
+
+                    <hr>
+
+                    <div class="text-muted small">
+                        <p>Member since: {{ user.created_at.strftime('%B %d, %Y') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Links</h5>
+                    <div class="list-group list-group-flush">
+                        {% if user.user_type == 'job_seeker' %}
+                            <a href="{{ url_for('user.view_applications') }}" class="list-group-item list-group-item-action">
+                                <i class="bi bi-file-earmark"></i> My Applications
+                            </a>
+                            <a href="{{ url_for('jobs.browse_jobs') }}" class="list-group-item list-group-item-action">
+                                <i class="bi bi-search"></i> Browse Jobs
+                            </a>
+                        {% elif user.user_type == 'employer' %}
+                            <a href="{{ url_for('jobs.my_jobs') }}" class="list-group-item list-group-item-action">
+                                <i class="bi bi-briefcase"></i> My Jobs
+                            </a>
+                            <a href="{{ url_for('jobs.post_job') }}" class="list-group-item list-group-item-action">
+                                <i class="bi bi-plus-circle"></i> Post Job
+                            </a>
+                        {% endif %}
+                        <a href="{{ url_for('user.edit_profile') }}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-pencil"></i> Edit Profile
+                        </a>
+                        <a href="{{ url_for('auth.logout') }}" class="list-group-item list-group-item-action text-danger">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

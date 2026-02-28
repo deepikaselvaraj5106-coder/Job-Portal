@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Applications - Job Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4">
+        <i class="bi bi-file-earmark-text"></i> Applications for {{ job.title }}
+    </h2>
+
+    <div class="row">
+        {% if applications.items %}
+            {% for application in applications.items %}
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                {{ application.applicant.full_name }}
+                            </h5>
+                            <p class="card-text text-muted">
+                                <i class="bi bi-envelope"></i> {{ application.applicant.email }}
+                            </p>
+
+                            {% if application.applicant.phone %}
+                                <p class="card-text">
+                                    <i class="bi bi-telephone"></i> {{ application.applicant.phone }}
+                                </p>
+                            {% endif %}
+
+                            {% if application.applicant.location %}
+                                <p class="card-text">
+                                    <i class="bi bi-geo-alt"></i> {{ application.applicant.location }}
+                                </p>
+                            {% endif %}
+
+                            <hr>
+
+                            {% if application.cover_letter %}
+                                <h6>Cover Letter:</h6>
+                                <p class="card-text" style="white-space: pre-wrap;">
+                                    {{ application.cover_letter }}
+                                </p>
+                            {% endif %}
+
+                            <div class="mt-3 mb-3">
+                                <span class="badge bg-{{ 'success' if application.status == 'accepted' else 'warning' if application.status == 'reviewed' else 'danger' if application.status == 'rejected' else 'secondary' }}">
+                                    {{ application.status|capitalize }}
+                                </span>
+                                <small class="text-muted">Applied: {{ application.applied_at.strftime('%B %d, %Y') }}</small>
+                            </div>
+
+                            <form method="POST" action="{{ url_for('jobs.update_application_status', app_id=application.id) }}">
+                                <div class="input-group mb-2">
+                                    <select class="form-select form-select-sm" name="status">
+                                        <option value="pending" {% if application.status == 'pending' %}selected{% endif %}>Pending</option>
+                                        <option value="reviewed" {% if application.status == 'reviewed' %}selected{% endif %}>Reviewed</option>
+                                        <option value="accepted" {% if application.status == 'accepted' %}selected{% endif %}>Accepted</option>
+                                        <option value="rejected" {% if application.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                                    </select>
+                                    <button class="btn btn-sm btn-primary" type="submit">Update</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> No applications for this job yet.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if applications.pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if applications.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('jobs.view_applications', job_id=job.id, page=applications.prev_num) }}">
+                            Previous
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for page_num in applications.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == applications.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('jobs.view_applications', job_id=job.id, page=page_num) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if applications.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('jobs.view_applications', job_id=job.id, page=applications.next_num) }}">
+                            Next
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{{ url_for('jobs.my_jobs') }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Back to My Jobs
+        </a>
+    </div>
+</div>
+{% endblock %}

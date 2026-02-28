@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}My Jobs - Job Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>
+                <i class="bi bi-briefcase"></i> My Job Postings
+            </h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('jobs.post_job') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Post New Job
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        {% if jobs.items %}
+            {% for job in jobs.items %}
+                <div class="col-md-6 lg-col-4 mb-4">
+                    <div class="card job-card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ job.title }}</h5>
+                            <p class="card-text text-muted">{{ job.location }}</p>
+
+                            <div class="mb-3">
+                                <span class="badge bg-info">{{ job.job_type }}</span>
+                                <span class="badge bg-secondary">{{ job.category }}</span>
+                                {% if job.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </div>
+
+                            <p class="card-text small text-muted mb-3">
+                                Posted: {{ job.created_at.strftime('%B %d, %Y') }}
+                            </p>
+
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('jobs.view_applications', job_id=job.id) }}" class="btn btn-sm btn-info">
+                                    <i class="bi bi-file-earmark-text"></i> Applications ({{ job.applications|length }})
+                                </a>
+                                <a href="{{ url_for('jobs.edit_job', job_id=job.id) }}" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+                                <form method="POST" action="{{ url_for('jobs.delete_job', job_id=job.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger w-100" onclick="return confirm('Are you sure?')">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> You haven't posted any jobs yet.
+                    <a href="{{ url_for('jobs.post_job') }}" class="alert-link">Post your first job</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if jobs.pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if jobs.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('jobs.my_jobs', page=jobs.prev_num) }}">
+                            Previous
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for page_num in jobs.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == jobs.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('jobs.my_jobs', page=page_num) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if jobs.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('jobs.my_jobs', page=jobs.next_num) }}">
+                            Next
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

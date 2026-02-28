@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications - Job Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4">
+        <i class="bi bi-file-earmark"></i> My Applications
+    </h2>
+
+    <div class="row">
+        {% if applications.items %}
+            {% for application in applications.items %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ application.job.title }}</h5>
+                            <p class="card-text text-muted">
+                                <strong>{{ application.job.company_name }}</strong>
+                            </p>
+
+                            <p class="card-text mb-3">
+                                <i class="bi bi-geo-alt"></i> {{ application.job.location }}
+                            </p>
+
+                            <div class="mb-3">
+                                <span class="badge bg-{{ 'success' if application.status == 'accepted' else 'warning' if application.status == 'reviewed' else 'danger' if application.status == 'rejected' else 'secondary' }}">
+                                    {{ application.status|capitalize }}
+                                </span>
+                            </div>
+
+                            <p class="card-text small text-muted mb-3">
+                                Applied: {{ application.applied_at.strftime('%B %d, %Y') }}
+                            </p>
+
+                            {% if application.cover_letter %}
+                                <div class="mb-3">
+                                    <h6 class="small">Your Cover Letter:</h6>
+                                    <p class="card-text small" style="max-height: 100px; overflow: hidden;">
+                                        {{ application.cover_letter }}
+                                    </p>
+                                </div>
+                            {% endif %}
+
+                            <a href="{{ url_for('jobs.view_job', job_id=application.job.id) }}" class="btn btn-primary btn-sm w-100">
+                                <i class="bi bi-arrow-right"></i> View Job Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> You haven't applied to any jobs yet.
+                    <a href="{{ url_for('jobs.browse_jobs') }}" class="alert-link">Browse jobs now</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if applications.pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if applications.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('user.view_applications', page=applications.prev_num) }}">
+                            Previous
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for page_num in applications.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == applications.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('user.view_applications', page=page_num) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if applications.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('user.view_applications', page=applications.next_num) }}">
+                            Next
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

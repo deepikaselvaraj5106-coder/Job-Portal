@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Jobs - Job Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="mb-4">
+                <i class="bi bi-search"></i> Browse Jobs
+            </h2>
+
+            <!-- Search and Filter Form -->
+            <form method="GET" action="{{ url_for('jobs.browse_jobs') }}" class="card p-4 mb-4">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" name="search" placeholder="Job title, company..." 
+                               value="{{ search }}">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" name="location" placeholder="Location" 
+                               value="{{ location }}">
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="category">
+                            <option value="">All Categories</option>
+                            <option value="IT" {% if category == 'IT' %}selected{% endif %}>IT</option>
+                            <option value="Finance" {% if category == 'Finance' %}selected{% endif %}>Finance</option>
+                            <option value="Sales" {% if category == 'Sales' %}selected{% endif %}>Sales</option>
+                            <option value="Marketing" {% if category == 'Marketing' %}selected{% endif %}>Marketing</option>
+                            <option value="HR" {% if category == 'HR' %}selected{% endif %}>HR</option>
+                            <option value="Other" {% if category == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="job_type">
+                            <option value="">All Types</option>
+                            <option value="Full-time" {% if job_type == 'Full-time' %}selected{% endif %}>Full-time</option>
+                            <option value="Part-time" {% if job_type == 'Part-time' %}selected{% endif %}>Part-time</option>
+                            <option value="Contract" {% if job_type == 'Contract' %}selected{% endif %}>Contract</option>
+                            <option value="Internship" {% if job_type == 'Internship' %}selected{% endif %}>Internship</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Job Listings -->
+    <div class="row">
+        {% if jobs.items %}
+            {% for job in jobs.items %}
+                <div class="col-md-6 lg-col-4 mb-4">
+                    <div class="card job-card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ job.title }}</h5>
+                            <p class="card-text text-muted">
+                                <strong>{{ job.company_name }}</strong>
+                            </p>
+                            
+                            <div class="mb-3">
+                                <span class="badge bg-info">{{ job.job_type }}</span>
+                                <span class="badge bg-secondary">{{ job.category }}</span>
+                            </div>
+
+                            <p class="card-text mb-2">
+                                <i class="bi bi-geo-alt"></i> {{ job.location }}
+                            </p>
+                            
+                            {% if job.salary %}
+                                <p class="card-text mb-3">
+                                    <i class="bi bi-cash-coin"></i> {{ job.salary }}
+                                </p>
+                            {% endif %}
+
+                            <p class="card-text text-muted small">
+                                Posted: {{ job.created_at.strftime('%B %d, %Y') }}
+                            </p>
+
+                            <a href="{{ url_for('jobs.view_job', job_id=job.id) }}" class="btn btn-primary w-100">
+                                <i class="bi bi-arrow-right"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> No jobs found matching your criteria.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if jobs.pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if jobs.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('jobs.browse_jobs', page=jobs.prev_num, search=search, location=location, category=category, job_type=job_type) }}">
+                            Previous
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for page_num in jobs.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == jobs.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('jobs.browse_jobs', page=page_num, search=search, location=location, category=category, job_type=job_type) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if jobs.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('jobs.browse_jobs', page=jobs.next_num, search=search, location=location, category=category, job_type=job_type) }}">
+                            Next
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}
