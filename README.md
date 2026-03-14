@@ -236,9 +236,10 @@ Ensure virtual environment is activated and dependencies are installed:
 ```bash
 pip install -r requirements.txt
 ```
+## Live Project:
+https://job-portal-bzpg.onrender.com
 
 ## License
-
 This project is provided as-is for educational purposes.
 
 ## Support
